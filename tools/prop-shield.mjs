@@ -111,7 +111,7 @@ export class PropShieldRunner {
 
   async runOnce() {
     const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
-    const insts = this.be.instruments();
+    const insts = await this.be.instruments();
     const bySym = Object.fromEntries(insts.map((i) => [i.symbol, i]));
     const snap = this.be.engine.snapshot();
     const equity = snap.equity / 1e6;
@@ -140,7 +140,7 @@ export class PropShieldRunner {
       sleeves: [],
     };
 
-    const acct = this.be.account();
+    const acct = await this.be.account();
     const openPositions = acct.positions || [];
 
     if (equity >= startBal * FINISH_LOCK_EQUITY_MULT) {
@@ -197,7 +197,7 @@ export class PropShieldRunner {
         ? `${Math.max(0.01, +(qty / sl.mt5OzPerLot).toFixed(2)).toFixed(2)} lot`
         : `Risk $${Math.round(estRiskUsd)} (~$${Math.round(notional).toLocaleString('en-US')})`;
 
-      const curAcct = this.be.account();
+      const curAcct = await this.be.account();
       const curPos = (curAcct.positions || []).find((p) => p.symbolId === inst.id) || null;
       const stoppedToday = (curAcct.closed || []).some((c) =>
         c.symbolId === inst.id && String(c.reason || '').toUpperCase() === 'STOP_LOSS'
