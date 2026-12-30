@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: osul-terminal
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: ""
+    startCommand: node tools/dev-server.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.20.0
+      - key: HOST
+        value: 0.0.0.0
+      - key: ENABLE_EMBEDDED_PROP_BOT
+        value: "1"
+      - key: OSUL_DB_PATH
+        value: ./data/osul_trades.db

@@ -1,0 +1,18 @@
+{
+  "name": "Osul — Crypto & Markets Terminal",
+  "short_name": "Osul",
+  "description": "Live multi-market paper trading terminal, FundingPips Prop Shield dashboard, and market news.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F8F9FD",
+  "theme_color": "#0049DB",
+  "icons": [
+    {
+      "src": "/osul-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0049DB" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<title>Osul — Market News</title>
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="/osul-icon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --surface: #FFFFFF;
+    --surface-low: #F8F9FD;
+    --surface-mid: #F0F3FA;
+    --surface-high: #E5E9F2;
+    --border: #E0E3EB;
+    --outline: #787B86;
+    --text: #131722;
+    --muted: #6A6D78;
+    --primary: #0049DB;
+    --primary-bg: #EBF0FF;
+    --primary-text: #002780;
+    --up: #089981;
+    --up-text: #067A66;
+    --up-bg: #E6F5F2;
+    --down: #F23645;
+    --down-text: #D12030;
+    --down-bg: #FEEBED;
+    --warn: #D97706;
+    --warn-bg: #FEF3C7;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: break-word;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  [hidden] { display: none !important; }
+
+  /* Unified Topbar (shared with / and /donchian) */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    height: 42px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .top-left, .top-right { display: flex; align-items: center; gap: 10px; }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding-right: 12px;
+    border-right: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .brand svg { width: 20px; height: 20px; display: block; }
+  .nav-links { display: inline-flex; align-items: center; gap: 3px; }
+  .nav-link {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: background 100ms ease-out, color 100ms ease-out;
+  }
+  .nav-link:hover { background: var(--surface-mid); color: var(--text); }
+  .nav-link.active { background: var(--primary-bg); color: var(--primary-text); }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .pill.live { background: var(--up-bg); color: var(--up-text); }
+  .pill.bear { background: var(--down-bg); color: var(--down-text); }
+  .pill.bull { background: var(--up-bg); color: var(--up-text); }
+  .pill.mixed { background: var(--warn-bg); color: var(--warn); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--up); }
+  .clock { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* Yahoo Finance-style News Sub-Navigation */
+  .subnav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .subnav-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .cat-tabs {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .cat-tab {
+    padding: 10px 0;
+    border-bottom: 2px solid transparent;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: color 100ms ease-out, border-color 100ms ease-out;
+  }
+  .cat-tab:hover { color: var(--text); }
+  .cat-tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+  .subnav-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+  }
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 10px;
+    width: 14px;
+    height: 14px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 224px;
+    padding: 5px 10px 5px 30px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-low);
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 100ms ease-out, box-shadow 100ms ease-out;
+  }
+  .search-input::placeholder { color: var(--muted); }
+  .search-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(0, 73, 219, 0.14);
+    background: var(--surface);
+  }
+  .refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: background 100ms ease-out, color 100ms ease-out, border-color 100ms ease-out;
+  }
+  .refresh-btn:hover { background: var(--surface-mid); color: var(--text); border-color: var(--outline); }
+
+  /* Active symbol filter banner */
+  .filter-bar {
+    max-width: 1240px;
+    margin: 14px auto 0;
+    padding: 0 16px;
+  }
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--primary-bg);
+    color: var(--primary-text);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .filter-chip button {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+  .filter-chip button:hover { background: rgba(0, 73, 219, 0.12); }
+
+  /* Main Editorial 2-Column Layout */
+  .page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(290px, 4fr);
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .page { grid-template-columns: 1fr; }
+  }
+
+  .editorial { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+
+  /* Top Stories Hero + 3 Secondary Stories */
+  .hero-section {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .lead-story {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 18px;
+    align-items: center;
+  }
+  @media (max-width: 720px) {
+    .lead-story { grid-template-columns: 1fr; }
+  }
+  .thumb-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface-mid);
+    border: 1px solid var(--border);
+  }
+  .thumb-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 200ms ease-out;
+  }
+  .story-link:hover .thumb-box img { transform: scale(1.02); }
+
+  .lead-meta, .row-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .cat-label {
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .lead-title {
+    margin: 4px 0 6px;
+    font-size: 20px;
+    line-height: 26px;
+    letter-spacing: -0.2px;
+    font-weight: 600;
+    color: var(--text);
+    text-wrap: balance;
+  }
+  .story-link:hover .lead-title,
+  .story-link:hover .sec-title,
+  .story-link:hover .stream-title,
+  .trend-item:hover .trend-title {
+    color: var(--primary);
+  }
+  .lead-desc {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 18px;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* 3-Column Secondary Stories */
+  .secondary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 720px) {
+    .secondary-grid { grid-template-columns: 1fr; }
+  }
+  .sec-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .sec-title {
+    margin: 0;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Ticker Pills (Yahoo Finance style) */
+  .pills-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .ticker-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-low);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    transition: border-color 100ms ease-out, background 100ms ease-out;
+  }
+  .ticker-pill:hover { border-color: var(--primary); background: var(--primary-bg); }
+  .ticker-pill .sym { font-weight: 600; color: var(--text); }
+  .ticker-pill .chg { font-family: var(--mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .up { color: var(--up-text); }
+  .down { color: var(--down-text); }
+  .flat { color: var(--muted); }
+  .sent-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+  .sent-tag.bullish { background: var(--up-bg); color: var(--up-text); }
+  .sent-tag.bearish { background: var(--down-bg); color: var(--down-text); }
+
+  /* Latest News Stream */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    margin: 0;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .stream-count {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .stream-list { display: flex; flex-direction: column; }
+  .stream-row {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  .stream-row:first-child { border-top: 0; padding-top: 6px; }
+  .stream-thumb {
+    width: 176px;
+    flex: none;
+  }
+  @media (max-width: 600px) {
+    .stream-row { flex-direction: column; }
+    .stream-thumb { width: 100%; }
+  }
+  .stream-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .stream-title {
+    margin: 0;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--text);
+    text-wrap: balance;
+  }
+  .stream-desc {
+    margin: 0;
+    font-size: 12px;
+    line-height: 17px;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Right Rail */
+  .rail { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .rail-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .rail-card.tinted { background: var(--surface-low); }
+  .rail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .rail-link {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .rail-link:hover { text-decoration: underline; }
+
+  /* Markets Quote Widget */
+  .mkt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 4px;
+    border-top: 1px solid var(--border);
+    border-radius: 4px;
+    transition: background 100ms ease-out;
+  }
+  .mkt-row:first-child { border-top: 0; }
+  .mkt-row:hover { background: var(--surface-mid); }
+  .mkt-sym { font-size: 12px; font-weight: 600; color: var(--text); }
+  .mkt-sub { font-size: 11px; color: var(--muted); }
+  .mkt-right { text-align: right; }
+  .mkt-px { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text); }
+  .mkt-chg { font-family: var(--mono); font-size: 11px; }
+
+  /* Trending Now Numbered List */
+  .trend-list { list-style: none; margin: 0; padding: 0; }
+  .trend-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 0;
+    border-top: 1px solid var(--border);
+  }
+  .trend-item:first-child { border-top: 0; }
+  .trend-num {
+    font-family: var(--mono);
+    font-size: 18px;
+    line-height: 22px;
+    font-weight: 600;
+    color: var(--muted);
+    width: 16px;
+    flex: none;
+  }
+  .trend-item:first-child .trend-num { color: var(--primary); }
+  .trend-title {
+    font-size: 12.5px;
+    line-height: 17px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .trend-meta { font-size: 11.5px; color: var(--muted); }
+
+  /* Calendar & Feed Health */
+  .cal-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-top: 1px solid var(--border);
+  }
+  .cal-row:first-child { border-top: 0; }
+  .cal-title { font-size: 12px; font-weight: 600; color: var(--text); }
+  .cal-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .cal-val { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; }
+
+  /* Mobile Search Toggle, Ticker Strip & Sticky Bottom Nav */
+  .mobile-search-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    color: var(--muted);
+  }
+  .mobile-search-btn:hover { background: var(--surface-mid); color: var(--text); }
+  .mobile-search-wrap {
+    display: none;
+    padding: 0 16px 10px;
+    background: var(--surface);
+  }
+  .mobile-search-wrap.open { display: block; }
+  .mobile-search-wrap .search-input { width: 100%; padding: 8px 12px 8px 34px; font-size: 14px; }
+  .ticker-strip {
+    display: none;
+    background: var(--surface-low);
+    border-top: 1px solid var(--border);
+    padding: 7px 16px;
+    gap: 14px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .ticker-strip::-webkit-scrollbar { display: none; }
+  .tick-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+    font-size: 12px;
+    padding: 2px 0;
+  }
+  .tick-item .tsym { font-weight: 700; color: var(--text); }
+  .tick-item .tpx { font-family: var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+  .tick-item .tchg { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .mobile-bnav {
+    display: none;
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 90;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .mobile-bnav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 6px 4px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    position: relative;
+  }
+  .mobile-bnav a[aria-current="page"] { color: var(--primary); }
+  .mobile-bnav a[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 22%;
+    right: 22%;
+    height: 2px;
+    background: var(--primary);
+    border-radius: 0 0 2px 2px;
+  }
+  .mobile-bnav svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+  @media (max-width: 768px) {
+    .topbar-inner { height: 46px; padding: 0 14px; }
+    .brand { border-right: 0; padding-right: 0; font-size: 14px; }
+    .nav-links, #regimePill, #utcClock, .subnav-tools { display: none; }
+    .mobile-search-btn { display: inline-flex; min-width: 44px; min-height: 44px; }
+    .ticker-strip { display: flex; }
+    .subnav-inner { padding: 0 14px; }
+    .cat-tabs { gap: 16px; scrollbar-width: none; }
+    .cat-tabs::-webkit-scrollbar { display: none; }
+    .cat-tab { padding: 11px 0; min-height: 44px; display: inline-flex; align-items: center; font-size: 12.5px; }
+    .page { padding: 16px 14px calc(82px + env(safe-area-inset-bottom, 0px)); gap: 20px; }
+    .secondary-grid { gap: 0; }
+    .sec-card {
+      flex-direction: row-reverse;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+    .sec-card .story-link:first-child { width: 96px; flex: none; }
+    .sec-card .thumb-box { aspect-ratio: 6 / 5; border-radius: 6px; }
+    .stream-row {
+      flex-direction: row-reverse;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+    }
+    .stream-thumb { width: 96px; flex: none; }
+    .stream-thumb .thumb-box { aspect-ratio: 6 / 5; border-radius: 6px; }
+    .stream-title { font-size: 13.5px; line-height: 18px; }
+    .stream-desc { display: none; }
+    .rail-card.markets-desktop { display: none; }
+    .mobile-bnav { display: grid; }
+  }
+
+  .empty-state {
+    padding: 36px 16px;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    background: var(--surface-low);
+  }
+</style>
+</head>
+<body>
+
+  <!-- Unified Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-left">
+        <a class="brand" href="/">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="21" height="21" rx="5.5" fill="#0049DB"></rect>
+            <rect x="6.5" y="5" width="11" height="10" rx="5" stroke="#FFFFFF" stroke-width="2.4"></rect>
+            <path d="M6.5 18.5H17.5" stroke="#34D399" stroke-width="2.4" stroke-linecap="round"></path>
+          </svg>
+          Osul
+        </a>
+        <nav class="nav-links" aria-label="Primary pages">
+          <a class="nav-link" href="/">Terminal</a>
+          <a class="nav-link" href="/donchian">Donchian</a>
+          <a class="nav-link active" href="/news" aria-current="page">News</a>
+          <a class="nav-link local-only" href="http://127.0.0.1:8090/docs" target="_blank" rel="noopener noreferrer">Research ↗</a>
+        </nav>
+      </div>
+      <div class="top-right">
+        <span id="regimePill" class="pill mixed">Regime: —</span>
+        <span class="pill live"><span class="dot"></span>LIVE</span>
+        <span id="utcClock" class="clock">— UTC</span>
+        <button id="mobileSearchToggle" class="mobile-search-btn" type="button" aria-label="Toggle search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileSearchWrap" class="mobile-search-wrap">
+      <label class="search-wrap" style="width:100%">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="mobileSearchInput" class="search-input" type="search" placeholder="Search news, tickers..." />
+      </label>
+    </div>
+    <div id="mobileTickerStrip" class="ticker-strip" aria-label="Live market quotes"></div>
+  </header>
+
+  <!-- Yahoo Finance-style News Sub-Navigation -->
+  <div class="subnav">
+    <div class="subnav-inner">
+      <nav aria-label="News categories" class="cat-tabs" id="catTabs">
+        <button type="button" class="cat-tab active" data-cat="all">Latest</button>
+        <button type="button" class="cat-tab" data-cat="crypto">Crypto</button>
+        <button type="button" class="cat-tab" data-cat="stocks">US Stocks &amp; ETFs</button>
+        <button type="button" class="cat-tab" data-cat="gold">Gold &amp; Macro</button>
+        <button type="button" class="cat-tab" data-cat="etfs">ETFs &amp; Flows</button>
+        <button type="button" class="cat-tab" data-cat="onchain">On-Chain</button>
+      </nav>
+      <div class="subnav-tools">
+        <label class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input id="searchInput" class="search-input" type="search" placeholder="Search news, tickers..." />
+        </label>
+        <button id="refreshBtn" class="refresh-btn" type="button" title="Force refresh RSS feeds">Refresh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional Active Symbol Filter Banner -->
+  <div id="filterBar" class="filter-bar" hidden>
+    <span class="filter-chip">
+      Filtered by <span id="filterSymLabel" class="mono"></span>
+      <button id="clearSymBtn" type="button">Clear ✕</button>
+    </span>
+  </div>
+
+  <!-- Main Editorial 2-Column Layout -->
+  <main class="page">
+    <!-- Left Editorial Column (8 cols) -->
+    <div class="editorial">
+      <section id="heroSection" class="hero-section" aria-label="Top stories">
+        <div class="empty-state">Loading live market headlines…</div>
+      </section>
+
+      <section aria-label="Latest news">
+        <div class="section-head">
+          <h2 class="section-title">Latest News</h2>
+          <span id="streamCount" class="stream-count">—</span>
+        </div>
+        <div id="newsStream" class="stream-list"></div>
+      </section>
+    </div>
+
+    <!-- Right Rail (4 cols) -->
+    <aside class="rail" aria-label="Market quotes and trending news">
+      <!-- Markets Quote Widget -->
+      <section class="rail-card tinted markets-desktop">
+        <div class="rail-head">
+          <h2 class="section-title">Markets</h2>
+          <a class="rail-link" href="/">Open Terminal</a>
+        </div>
+        <div id="marketsList">
+          <div class="cal-sub" style="padding:10px 0;">Loading live quotes…</div>
+        </div>
+      </section>
+
+      <!-- Trending Now -->
+      <section class="rail-card">
+        <div class="rail-head">
+          <h2 class="section-title">Trending Now</h2>
+        </div>
+        <ol id="trendingList" class="trend-list">
+          <li class="cal-sub" style="padding:10px 0;">Loading…</li>
+        </ol>
+      </section>
+
+      <!-- Economic & Strategy Calendar -->
+      <section class="rail-card">
+        <div class="rail-head">
+          <h2 class="section-title">Strategy &amp; Market Schedule</h2>
+          <a class="rail-link" href="/donchian">Matrix</a>
+        </div>
+        <div id="calendarList">
+          <div class="cal-row">
+            <div>
+              <div class="cal-title">Next 4h Donchian Close</div>
+              <div id="nextBarUtc" class="cal-sub">— UTC</div>
+            </div>
+            <span id="nextBarCountdown" class="cal-val">—</span>
+          </div>
+          <div class="cal-row">
+            <div>
+              <div class="cal-title">US Equities Regular Session</div>
+              <div class="cal-sub">Mon–Fri · 14:30–21:00 UTC</div>
+            </div>
+            <span id="usSessionStatus" class="cal-val">—</span>
+          </div>
+          <div class="cal-row">
+            <div>
+              <div class="cal-title">Live RSS Feed Sources</div>
+              <div id="feedSummary" class="cal-sub">Checking feeds…</div>
+            </div>
+            <span id="feedStatusVal" class="cal-val up">—</span>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <nav class="mobile-bnav" aria-label="Mobile navigation">
+    <a href="/">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M7 9h4v6H7zM17 3v18M15 7h4v7h-4z"/></svg>
+      <span>Terminal</span>
+    </a>
+    <a href="/donchian">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <span>Donchian</span>
+    </a>
+    <a href="/news" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+      <span>News</span>
+    </a>
+  </nav>
+
+<script>
+(function () {
+  const CAT_LABELS = {
+    crypto: 'Crypto',
+    gold: 'Gold & Macro',
+    stocks: 'US Stocks',
+    etfs: 'ETFs & Flows',
+    onchain: 'On-Chain',
+  };
+  const SUBTITLES = {
+    BTCUSDT: 'Bitcoin Spot',
+    ETHUSDT: 'Ethereum Spot',
+    SOLUSDT: 'Solana Spot',
+    XRPUSDT: 'XRP Spot',
+    XAUUSD: 'Gold Futures (XAU)',
+    XAGUSD: 'Silver Futures (XAG)',
+    PAXGUSDT: 'Gold Token (PAXG)',
+    NVDA: 'NVIDIA Corp.',
+    AAPL: 'Apple Inc.',
+    SPY: 'S&P 500 ETF',
+    QQQ: 'Nasdaq 100 ETF',
+    TSLA: 'Tesla Inc.',
+  };
+  const FEATURED_MARKETS = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XAUUSD', 'XAGUSD', 'NVDA', 'AAPL', 'SPY'];
+
+  let state = {
+    cat: 'all',
+    symbol: '',
+    q: '',
+    items: [],
+    sources: {},
+    quotes: {},
+  };
+
+  function esc(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function timeAgo(ms) {
+    const diff = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (diff < 60) return diff + 's ago';
+    if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+    if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+    return Math.floor(diff / 86400) + 'd ago';
+  }
+
+  function fmtPrice(v) {
+    if (!Number.isFinite(v)) return '—';
+    if (v >= 1000) return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (v >= 10) return v.toFixed(2);
+    return v.toFixed(4);
+  }
+
+  function fmtChg(pct) {
+    if (!Number.isFinite(pct)) return '';
+    return (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
+  }
+
+  // Crisp editorial SVG fallback when an RSS item has no image thumbnail
+  function fallbackThumb(category, symbols) {
+    const palette = {
+      crypto: { bg: '#EBF0FF', line: '#0049DB', accent: '#089981', tag: symbols[0] || 'CRYPTO' },
+      gold:   { bg: '#FEF3C7', line: '#D97706', accent: '#B45309', tag: symbols[0] || 'GOLD' },
+      stocks: { bg: '#E6F5F2', line: '#067A66', accent: '#0049DB', tag: symbols[0] || 'EQUITIES' },
+    }[category] || { bg: '#F0F3FA', line: '#475AA0', accent: '#0049DB', tag: 'MARKETS' };
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+      <rect width="320" height="180" fill="${palette.bg}"/>
+      <g stroke="#131722" stroke-opacity="0.06" stroke-width="1">
+        <line x1="0" y1="45" x2="320" y2="45"/><line x1="0" y1="90" x2="320" y2="90"/><line x1="0" y1="135" x2="320" y2="135"/>
+        <line x1="80" y1="0" x2="80" y2="180"/><line x1="160" y1="0" x2="160" y2="180"/><line x1="240" y1="0" x2="240" y2="180"/>
+      </g>
+      <polyline fill="none" stroke="${palette.line}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+        points="24,132 62,118 96,126 134,92 170,104 212,68 250,76 296,46"/>
+      <circle cx="296" cy="46" r="4" fill="${palette.accent}"/>
+      <rect x="18" y="16" width="84" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
+      <text x="28" y="31" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#131722">${esc(palette.tag)}</text>
+    </svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function thumbHtml(item) {
+    const fallback = fallbackThumb(item.category, item.symbols || []);
+    const src = item.image || fallback;
+    return `<div class="thumb-box"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'" /></div>`;
+  }
+
+  function pillsHtml(item) {
+    const syms = (item.symbols || []).slice(0, 3);
+    const parts = syms.map(sym => {
+      const q = state.quotes[sym];
+      const chg = q && Number.isFinite(q.chg) ? q.chg : null;
+      const cls = chg === null ? 'flat' : chg >= 0 ? 'up' : 'down';
+      return `<button type="button" class="ticker-pill" data-filter-sym="${esc(sym)}" title="Filter news for ${esc(sym)}">
+        <span class="sym">${esc(sym)}</span>
+        ${chg !== null ? `<span class="chg ${cls}">${fmtChg(chg)}</span>` : ''}
+      </button>`;
+    });
+    if (item.sentiment === 'bullish' || item.sentiment === 'bearish') {
+      parts.push(`<span class="sent-tag ${item.sentiment}">${item.sentiment === 'bullish' ? 'Bullish' : 'Bearish'}</span>`);
+    }
+    return parts.length ? `<div class="pills-row">${parts.join('')}</div>` : '';
+  }
+
+  function renderNews() {
+    const heroEl = document.getElementById('heroSection');
+    const streamEl = document.getElementById('newsStream');
+    const countEl = document.getElementById('streamCount');
+    const trendEl = document.getElementById('trendingList');
+
+    const items = state.items;
+    countEl.textContent = items.length + ' stories';
+
+    if (!items.length) {
+      heroEl.innerHTML = '<div class="empty-state">No headlines match the current filter.</div>';
+      streamEl.innerHTML = '';
+      return;
+    }
+
+    // Prefer stories with real editorial photos for the Top 4 Hero slots
+    const withImg = items.filter(x => x.image);
+    const withoutImg = items.filter(x => !x.image);
+    const ordered = [...withImg.slice(0, 4), ...items.filter(x => !withImg.slice(0, 4).includes(x))];
+
+    const lead = ordered[0];
+    const secondary = ordered.slice(1, 4);
+    const rest = ordered.slice(4);
+
+    const leadCat = CAT_LABELS[lead.category] || 'Markets';
+    heroEl.innerHTML = `
+      <article class="lead-story">
+        <a class="story-link" href="${esc(lead.link)}" target="_blank" rel="noopener noreferrer">
+          ${thumbHtml(lead)}
+        </a>
+        <div>
+          <div class="lead-meta">
+            <span class="cat-label">${esc(leadCat)}</span>
+            <span>· ${esc(lead.source)} · ${timeAgo(lead.publishedMs)}</span>
+          </div>
+          <a class="story-link" href="${esc(lead.link)}" target="_blank" rel="noopener noreferrer">
+            <h1 class="lead-title">${esc(lead.title)}</h1>
+          </a>
+          <p class="lead-desc">${esc(lead.summary)}</p>
+          ${pillsHtml(lead)}
+        </div>
+      </article>
+      ${secondary.length ? `
+      <div class="secondary-grid">
+        ${secondary.map(it => `
+          <article class="sec-card">
+            <a class="story-link" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">
+              ${thumbHtml(it)}
+            </a>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
+              <div class="row-meta">${esc(it.source)} · ${timeAgo(it.publishedMs)}</div>
+              <a class="story-link" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">
+                <h2 class="sec-title">${esc(it.title)}</h2>
+              </a>
+              ${pillsHtml(it)}
+            </div>
+          </article>
+        `).join('')}
+      </div>` : ''}
+    `;
+
+    streamEl.innerHTML = rest.map(it => `
+      <article class="stream-row">
+        <a class="story-link stream-thumb" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">
+          ${thumbHtml(it)}
+        </a>
+        <div class="stream-body">
+          <div class="row-meta">${esc(it.source)} · ${timeAgo(it.publishedMs)}</div>
+          <a class="story-link" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">
+            <h3 class="stream-title">${esc(it.title)}</h3>
+          </a>
+          ${it.summary ? `<p class="stream-desc">${esc(it.summary)}</p>` : ''}
+          ${pillsHtml(it)}
+        </div>
+      </article>
+    `).join('');
+
+    // Trending Now: top 5 stories that mention tracked symbols or strong sentiment
+    const trending = [...items]
+      .sort((a, b) => ((b.symbols?.length || 0) + (b.sentiment !== 'neutral' ? 1 : 0)) - ((a.symbols?.length || 0) + (a.sentiment !== 'neutral' ? 1 : 0)))
+      .slice(0, 5);
+    trendEl.innerHTML = trending.map((it, i) => `
+      <li class="trend-item">
+        <span class="trend-num">${i + 1}</span>
+        <div>
+          <a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">
+            <div class="trend-title">${esc(it.title)}</div>
+          </a>
+          <div class="trend-meta">${esc(it.source)} · ${timeAgo(it.publishedMs)}</div>
+        </div>
+      </li>
+    `).join('');
+
+    // Feed status summary
+    const srcEntries = Object.entries(state.sources || {});
+    const okCount = srcEntries.filter(([, v]) => v.ok).length;
+    document.getElementById('feedSummary').textContent = srcEntries.map(([k]) => k).join(', ') || 'RSS Feeds';
+    document.getElementById('feedStatusVal').textContent = `${okCount}/${srcEntries.length} OK`;
+  }
+
+  function renderMarkets() {
+    const el = document.getElementById('marketsList');
+    const rows = FEATURED_MARKETS.filter(s => state.quotes[s]).map(sym => {
+      const q = state.quotes[sym];
+      const cls = q.chg >= 0 ? 'up' : 'down';
+      return `<button type="button" class="mkt-row" style="width:100%;text-align:left" data-filter-sym="${esc(sym)}" title="Filter news by ${esc(sym)}">
+        <div>
+          <div class="mkt-sym">${esc(sym)}</div>
+          <div class="mkt-sub">${esc(SUBTITLES[sym] || q.name || 'Live Market')}</div>
+        </div>
+        <div class="mkt-right">
+          <div class="mkt-px">${fmtPrice(q.last)}</div>
+          <div class="mkt-chg ${cls}">${fmtChg(q.chg)}</div>
+        </div>
+      </button>`;
+    });
+    el.innerHTML = rows.length ? rows.join('') : '<div class="cal-sub" style="padding:10px 0;">Connecting to live markets…</div>';
+
+    const strip = document.getElementById('mobileTickerStrip');
+    if (strip) {
+      const stripSyms = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XAUUSD', 'XAGUSD', 'SPY', 'XRPUSDT'].filter(s => state.quotes[s]);
+      strip.innerHTML = stripSyms.map(sym => {
+        const q = state.quotes[sym];
+        const cls = q.chg >= 0 ? 'up' : 'down';
+        const shortSym = sym.replace('USDT', '');
+        return `<button type="button" class="tick-item" data-filter-sym="${esc(sym)}">
+          <span class="tsym">${esc(shortSym)}</span>
+          <span class="tpx">${fmtPrice(q.last)}</span>
+          <span class="tchg ${cls}">${fmtChg(q.chg)}</span>
+        </button>`;
+      }).join('');
+    }
+  }
+
+  function updateClockAndSchedule() {
+    const now = new Date();
+    document.getElementById('utcClock').textContent =
+      now.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+
+    // Next 4h UTC Donchian close (00, 04, 08, 12, 16, 20 UTC)
+    const nextH = (Math.floor(now.getUTCHours() / 4) + 1) * 4;
+    const nextClose = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), nextH, 0, 0));
+    const remSec = Math.max(0, Math.floor((nextClose.getTime() - now.getTime()) / 1000));
+    const hh = Math.floor(remSec / 3600);
+    const mm = Math.floor((remSec % 3600) / 60);
+    document.getElementById('nextBarUtc').textContent =
+      nextClose.toISOString().slice(11, 16) + ' UTC · 4h candle';
+    document.getElementById('nextBarCountdown').textContent = `${hh}h ${String(mm).padStart(2, '0')}m`;
+
+    // US equities regular session status (14:30 - 21:00 UTC Mon-Fri)
+    const day = now.getUTCDay();
+    const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+    const usOpen = day >= 1 && day <= 5 && mins >= 870 && mins < 1260;
+    const usEl = document.getElementById('usSessionStatus');
+    usEl.textContent = usOpen ? 'OPEN' : 'CLOSED';
+    usEl.className = 'cal-val ' + (usOpen ? 'up' : 'flat');
+  }
+
+  async function fetchNews(force = false) {
+    const params = new URLSearchParams();
+    if (state.cat && state.cat !== 'all') params.set('category', state.cat);
+    if (state.symbol) params.set('symbol', state.symbol);
+    if (state.q.trim()) params.set('q', state.q.trim());
+    if (force) params.set('refresh', '1');
+    try {
+      const r = await fetch('/api/news?' + params.toString());
+      const data = await r.json();
+      state.items = data.items || [];
+      state.sources = data.sources || {};
+      renderNews();
+    } catch (err) {
+      document.getElementById('heroSection').innerHTML =
+        '<div class="empty-state">Failed to load live news feed. Click Refresh to retry.</div>';
+    }
+  }
+
+  async function fetchQuotes() {
+    try {
+      const r = await fetch('/api/instruments');
+      const list = await r.json();
+      if (Array.isArray(list)) {
+        for (const it of list) {
+          const last = Number(it.last ?? it.price ?? it.bid);
+          const open = Number(it.open24h ?? it.open ?? last);
+          const rawChg = it.change24h ?? it.changePct;
+          const chg = Number.isFinite(Number(rawChg)) ? Number(rawChg)
+            : (open > 0 ? ((last - open) / open) * 100 : 0);
+          state.quotes[it.symbol] = { last, chg, name: it.name || it.symbol };
+        }
+        renderMarkets();
+        if (state.items.length) renderNews();
+      }
+    } catch (_) {}
+  }
+
+  async function fetchRegime() {
+    try {
+      const r = await fetch('/api/donchian');
+      if (!r.ok) return;
+      const d = await r.json();
+      const rows = d.symbols || [];
+      if (!rows.length) return;
+      const bears = rows.filter(x => x.regime === 'BEAR').length;
+      const bulls = rows.filter(x => x.regime === 'BULL').length;
+      const pill = document.getElementById('regimePill');
+      if (bears > bulls) {
+        pill.textContent = `Regime: ${bears}/${rows.length} BEAR`;
+        pill.className = 'pill bear';
+      } else if (bulls > bears) {
+        pill.textContent = `Regime: ${bulls}/${rows.length} BULL`;
+        pill.className = 'pill bull';
+      } else {
+        pill.textContent = `Regime: MIXED`;
+        pill.className = 'pill mixed';
+      }
+    } catch (_) {}
+  }
+
+  function setSymbolFilter(sym) {
+    state.symbol = state.symbol === sym ? '' : sym;
+    const bar = document.getElementById('filterBar');
+    if (state.symbol) {
+      document.getElementById('filterSymLabel').textContent = state.symbol;
+      bar.hidden = false;
+    } else {
+      bar.hidden = true;
+    }
+    fetchNews();
+  }
+
+  // Event bindings
+  document.getElementById('catTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.cat-tab');
+    if (!btn) return;
+    state.cat = btn.getAttribute('data-cat');
+    document.querySelectorAll('.cat-tab').forEach(b => b.classList.toggle('active', b === btn));
+    fetchNews();
+  });
+
+  let searchTimer = null;
+  const onSearch = (val) => {
+    state.q = val || '';
+    document.getElementById('searchInput').value = state.q;
+    const ms = document.getElementById('mobileSearchInput');
+    if (ms && ms.value !== state.q) ms.value = state.q;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => fetchNews(), 180);
+  };
+  document.getElementById('searchInput').addEventListener('input', e => onSearch(e.target.value));
+  const mobSearchIn = document.getElementById('mobileSearchInput');
+  if (mobSearchIn) mobSearchIn.addEventListener('input', e => onSearch(e.target.value));
+  const mobSearchBtn = document.getElementById('mobileSearchToggle');
+  if (mobSearchBtn) mobSearchBtn.addEventListener('click', () => {
+    const w = document.getElementById('mobileSearchWrap');
+    w.classList.toggle('open');
+    if (w.classList.contains('open') && mobSearchIn) mobSearchIn.focus();
+  });
+  if (location.hostname !== '127.0.0.1' && location.hostname !== 'localhost') {
+    document.querySelectorAll('.local-only').forEach(el => { el.style.display = 'none'; });
+  }
+
+  document.getElementById('refreshBtn').addEventListener('click', () => fetchNews(true));
+  document.getElementById('clearSymBtn').addEventListener('click', () => setSymbolFilter(''));
+
+  document.addEventListener('click', e => {
+    const pill = e.target.closest('[data-filter-sym]');
+    if (!pill) return;
+    e.preventDefault();
+    setSymbolFilter(pill.getAttribute('data-filter-sym'));
+  });
+
+  // Boot & intervals
+  updateClockAndSchedule();
+  setInterval(updateClockAndSchedule, 10000);
+  fetchQuotes();
+  fetchRegime();
+  fetchNews();
+  setInterval(fetchQuotes, 10000);
+  setInterval(fetchNews, 60000);
+})();
+</script>
+</body>
+</html>
