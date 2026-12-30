@@ -13,10 +13,19 @@ const SLEEVES = [
   { spec_rule: 'prop_btc_ema12_40', title: 'Bitcoin · BTCUSD', symbol: 'BTCUSDT', mt5_symbol: 'BTCUSD', source: 'binance', ticker: 'BTCUSDT', weight: 0.20, allowShort: true, mt5OzPerLot: 1.0 },
 ];
 
-async function fetchDailyClosed(source, ticker) {
+async function fetchDailyClosed(be, instId, source, ticker) {
+  // Primary: use LiveBackend's built-in cached 1d candle fetcher (already timeout-guarded)
+  try {
+    const res = await be.candles({ symbol: instId, tf: '1d', limit: 150 });
+    const raw = (res && res.candles) || [];
+    if (raw.length >= 46) return raw.slice(0, -1);
+  } catch {}
+
+  const signal = AbortSignal.timeout(10000);
   if (source === 'binance') {
     const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(ticker)}&interval=1d&limit=120`, {
       headers: { 'User-Agent': 'Osul-PropShield/1.0' },
+      signal,
     });
     if (!r.ok) throw new Error(`Binance 1d HTTP ${r.status}`);
     const rows = await r.json();
@@ -25,6 +34,7 @@ async function fetchDailyClosed(source, ticker) {
   }
   const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?interval=1d&range=6mo`, {
     headers: { 'User-Agent': 'Mozilla/5.0' },
+    signal,
   });
   if (!r.ok) throw new Error(`Yahoo 1d HTTP ${r.status}`);
   const d = await r.json();
@@ -76,10 +86,19 @@ export class PropShieldRunner {
     this.intervalMs = intervalMs;
     this.latestState = null;
     this.timer = null;
+    this.retryTimer = null;
   }
 
   start() {
-    this.runOnce().catch((e) => console.warn('PropShield init warning:', e.message));
+    setTimeout(() => {
+      this.runOnce()
+        .then((res) => {
+          if (!res || !res.sleeves || res.sleeves.length < 3) {
+            this.retryTimer = setTimeout(() => this.runOnce().catch(() => {}), 20_000);
+          }
+        })
+        .catch((e) => console.warn('PropShield init warning:', e.message));
+    }, 2000);
     this.timer = setInterval(() => {
       this.runOnce().catch((e) => console.warn('PropShield loop warning:', e.message));
     }, this.intervalMs);
@@ -87,6 +106,7 @@ export class PropShieldRunner {
 
   stop() {
     if (this.timer) clearInterval(this.timer);
+    if (this.retryTimer) clearTimeout(this.retryTimer);
   }
 
   async runOnce() {
@@ -149,7 +169,7 @@ export class PropShieldRunner {
       const inst = bySym[sl.symbol];
       if (!inst || !(inst.last > 0)) continue;
       let bars;
-      try { bars = await fetchDailyClosed(sl.source, sl.ticker); } catch { continue; }
+      try { bars = await fetchDailyClosed(this.be, inst.id, sl.source, sl.ticker); } catch (e) { console.warn(`PropShield ${sl.symbol} fetch error:`, e.message); continue; }
       if (bars.length < 45) continue;
 
       const closes = bars.map((b) => b.c);
@@ -221,7 +241,7 @@ export class PropShieldRunner {
       }
     }
 
-    this.latestState = out;
+    if (out.sleeves.length) this.latestState = out;
     return out;
   }
 }
