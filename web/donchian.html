@@ -111,6 +111,7 @@
   .kpi-card { padding: 12px 14px; }
   .kpi-lbl { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
   .kpi-val { font-family: var(--mono); font-size: 18px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .kpi-sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
   .alert-strip {
     background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
     padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center;
@@ -263,33 +264,53 @@
   }
   .mobile-bnav svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
+  .mob-matrix-cards { display: none; }
   @media (max-width: 768px) {
-    .topbar-inner { height: 46px; padding: 0 12px; }
+    .topbar-inner { height: 46px; padding: 0 14px; }
     .brand { border-right: 0; padding-right: 0; font-size: 14px; }
     .nav-links, #updatedAt { display: none; }
-    .wrap { padding: 12px 12px calc(78px + env(safe-area-inset-bottom, 0px)); gap: 12px; }
-    h1 { font-size: 17px; }
-    .title-row { flex-wrap: wrap; }
+    .wrap { padding: 14px 14px calc(78px + env(safe-area-inset-bottom, 0px)); gap: 14px; }
+    h1 { font-size: 19px; }
+    .title-row { flex-direction: column; align-items: flex-start; gap: 4px; }
     .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .kpis .kpi-card:last-child { grid-column: 1 / -1; }
-    .kpi-val { font-size: 16px; }
-    .prop-banner { padding: 12px 14px; margin-bottom: 4px; }
-    .prop-meta { gap: 8px 12px; font-size: 11px; }
+    .kpis .kpi-card:nth-child(5) { display: none; }
+    .kpi-card { padding: 11px 12px; }
+    .kpi-val { font-size: 17px; }
+    .prop-banner { padding: 12px 14px; margin-bottom: 0; }
+    .prop-meta { gap: 6px 12px; font-size: 11px; }
     .prop-prog-wrap { min-width: 0; width: 100%; flex: 1 1 100%; }
-    .cta-grid { gap: 10px; margin-bottom: 4px; }
+    .cta-grid { gap: 10px; margin-bottom: 0; }
+    .alert-strip { flex-direction: column; align-items: stretch; padding: 12px; gap: 8px; }
+    .alert-strip-left { flex-direction: column; align-items: stretch; gap: 6px; }
+    .alert-chip { width: 100%; padding: 6px 9px; font-size: 11.5px; }
+    .alert-chip.info { display: none; }
+    .alert-strip-link { display: none; }
     .card { padding: 12px; }
     .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; width: 100%; }
     .tabs::-webkit-scrollbar { display: none; }
-    .tab { flex: none; min-height: 38px; padding: 6px 10px; }
-    .toggles { gap: 10px; font-size: 11.5px; }
-    .readout { gap: 6px 10px; font-size: 11px; }
-    #priceCanvas { height: 248px; touch-action: pan-y; }
-    #atrCanvas { height: 72px; }
-    .table-wrap th:first-child,
-    .table-wrap td:first-child { position: sticky; left: 0; z-index: 2; background: var(--surface); box-shadow: 1px 0 0 var(--border); }
-    .table-wrap th:first-child { background: var(--bg); z-index: 3; }
-    .table-wrap tbody tr.selected td:first-child { background: var(--primary-bg); }
-    .item { flex-wrap: wrap; }
+    .tab { flex: none; min-height: 32px; padding: 5px 9px; background: var(--surface); border-color: var(--border); font-size: 11.5px; }
+    .tab.active { background: var(--primary-bg); border-color: var(--primary); color: var(--primary-text); }
+    .tab.active .chg { color: inherit; }
+    .toggles { display: none; }
+    .readout { gap: 4px 8px; font-size: 11px; padding: 6px 8px; }
+    #priceCanvas { height: 236px; touch-action: pan-y; }
+    #atrCanvas { height: 64px; background: var(--bg); }
+    .table-wrap { display: none; }
+    .mob-matrix-cards { display: flex; flex-direction: column; margin: 0 -12px -12px; }
+    .mm-card { padding: 11px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12px; cursor: pointer; }
+    .mm-card.selected { background: var(--primary-bg); }
+    .mm-row1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mm-left { display: flex; align-items: center; gap: 6px; }
+    .mm-sym { font-family: "Inter", system-ui, sans-serif; font-weight: 700; font-size: 12.5px; color: var(--text); }
+    .mm-px { font-weight: 700; color: var(--text); }
+    .mm-row2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .mm-bar { width: 100%; height: 6px; border-radius: 999px; background: var(--surface2); overflow: hidden; }
+    .mm-fill { height: 100%; border-radius: 999px; }
+    .mm-fill.bear { background: var(--down); }
+    .mm-fill.bull { background: var(--up); }
+    .item { flex-direction: column; align-items: stretch; gap: 4px; background: var(--surface); border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 10px 0; }
+    .item:first-child { border-top: 0; padding-top: 2px; }
+    .list { gap: 0; max-height: 300px; }
     .mobile-bnav { display: grid; }
   }
 </style>
@@ -387,6 +408,7 @@
           <tbody id="matrixBody" class="mono"></tbody>
         </table>
       </div>
+      <div id="mobileMatrixCards" class="mob-matrix-cards"></div>
     </section>
 
     <div class="grid2">
@@ -527,15 +549,17 @@ function renderKPIs() {
   if (!a) return;
   const net = a.realizedPnl - a.fees + a.unrealizedPnl;
   const openCount = (state.account.positions || []).length;
+  const closedCount = (state.account.closed || []).length;
+  const dailyPct = a.equity > 0 ? ((a.realizedPnl + a.unrealizedPnl) / a.equity) * 100 : 0;
   const items = [
-    ['Paper Equity', `$${a.equity.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`, ''],
-    ['Unrealized PnL', `${a.unrealizedPnl>=0?'+':''}$${a.unrealizedPnl.toFixed(2)}`, a.unrealizedPnl >= 0 ? 'up' : 'down'],
-    ['Realized PnL', `${a.realizedPnl>=0?'+':''}$${a.realizedPnl.toFixed(2)}`, a.realizedPnl >= 0 ? 'up' : 'down'],
-    ['Fees / Net', `$${a.fees.toFixed(2)} / ${net>=0?'+':''}$${net.toFixed(2)}`, net >= 0 ? 'up' : 'down'],
-    ['Open Positions', String(openCount), openCount ? 'warn' : ''],
+    ['Paper Equity', `$${a.equity.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`, '', `${net>=0?'+':''}$${net.toFixed(2)} net`, net >= 0 ? 'up' : 'down'],
+    ['Unrealized PnL', `${a.unrealizedPnl>=0?'+':''}$${a.unrealizedPnl.toFixed(2)}`, a.unrealizedPnl >= 0 ? 'up' : 'down', `${openCount} open`, ''],
+    ['Realized PnL', `${a.realizedPnl>=0?'+':''}$${a.realizedPnl.toFixed(2)}`, a.realizedPnl >= 0 ? 'up' : 'down', `${closedCount} trades`, ''],
+    ['Kill Switch', `${dailyPct>=0?'+':''}${dailyPct.toFixed(2)}%`, dailyPct <= -1.5 ? 'down' : 'up', `-1.50% armed`, ''],
+    ['Open Positions', String(openCount), openCount ? 'warn' : '', `Fees $${a.fees.toFixed(2)}`, ''],
   ];
-  document.getElementById('kpis').innerHTML = items.map(([l, v, cls]) =>
-    `<div class="card kpi-card"><div class="kpi-lbl">${l}</div><div class="kpi-val ${cls}">${v}</div></div>`
+  document.getElementById('kpis').innerHTML = items.map(([l, v, cls, sub, scls]) =>
+    `<div class="card kpi-card"><div class="kpi-lbl">${l}</div><div class="kpi-val ${cls}">${v}</div><div class="kpi-sub ${scls}">${sub}</div></div>`
   ).join('');
 
   let bears = 0;
@@ -547,12 +571,11 @@ function renderKPIs() {
   });
   const pill = document.getElementById('regimePill');
   const total = state.instruments.length || 4;
-  pill.textContent = `Regime: ${bears}/${total} BEAR`;
+  pill.textContent = window.innerWidth <= 768 ? `${bears}/${total} BEAR` : `Regime: ${bears}/${total} BEAR`;
   pill.className = `pill ${bears === total ? 'bear' : bears === 0 ? 'bull' : 'mixed'}`;
 
   // Live Strategy & Risk Alert Strip
   const activeRules = (state.rules || []).filter((r) => r.enabled && r.status === 'active');
-  const dailyPct = a.equity > 0 ? ((a.realizedPnl + a.unrealizedPnl) / a.equity) * 100 : 0;
   let closest = null;
   state.instruments.forEach((inst) => {
     const s = state.series[inst.id];
@@ -591,10 +614,12 @@ function renderTabs() {
 }
 
 function renderMatrix() {
-  const eq = state.account?.account?.equity || 100000;
-  document.getElementById('matrixBody').innerHTML = state.instruments.map((inst) => {
+  const eq = state.account?.account?.equity || 10000;
+  const rows = [];
+  const cards = [];
+  state.instruments.forEach((inst) => {
     const s = state.series[inst.id];
-    if (!s || s.bars.length < 2) return '';
+    if (!s || s.bars.length < 2) return;
     const i = s.bars.length - 2;
     const c = s.bars[i].c, hh20 = s.iv.hh20[i], ll20 = s.iv.ll20[i], sma = s.iv.sma300[i], atr = s.iv.atr[i];
     const bear = sma != null && c <= sma;
@@ -606,7 +631,10 @@ function renderMatrix() {
     const capQty = (eq * 0.20) / inst.last;
     const qty = (atr && inst.last) ? Math.min(rawQty, capQty) : 0;
     const qtyDp = inst.last < 2 ? 0 : (inst.last < 50 ? 2 : 4);
-    return `<tr class="${inst.id === activeSymId ? 'selected' : ''}" onclick="activeSymId=${inst.id};hoverIdx=null;renderTabs();renderMatrix();drawPrice();drawATR();updateReadout(null);">
+    const qtyStr = `${qty.toFixed(qtyDp)} ${inst.base}${rawQty > capQty ? ' *' : ''}`;
+    const sel = inst.id === activeSymId ? 'selected' : '';
+    const onPick = `activeSymId=${inst.id};hoverIdx=null;renderTabs();renderMatrix();drawPrice();drawATR();updateReadout(null);`;
+    rows.push(`<tr class="${sel}" onclick="${onPick}">
       <td style="font-family:inherit;font-weight:600;">${inst.symbol}</td>
       <td><span class="reg-tag ${sma == null ? '' : (bear ? 'bear' : 'bull')}">${sma == null ? 'N/A' : (bear ? 'BEAR' : 'BULL')}</span></td>
       <td class="r">${fmtPx(inst.symbol, inst.last)}</td>
@@ -615,9 +643,23 @@ function renderMatrix() {
       <td class="r down">&lt; ${fmtPx(inst.symbol, ll20)}</td>
       <td class="r up">&gt; ${fmtPx(inst.symbol, hh20)}</td>
       <td class="r"><span class="dist-cell"><span class="dist-bar"><span class="dist-fill" style="width:${prox}%"></span></span><span class="warn">${distTxt}</span></span></td>
-      <td class="r">${qty.toFixed(qtyDp)} ${inst.base}${rawQty > capQty ? ' *' : ''}</td>
-    </tr>`;
-  }).join('');
+      <td class="r">${qtyStr}</td>
+    </tr>`);
+    cards.push(`<div class="mm-card ${sel}" onclick="${onPick}">
+      <div class="mm-row1">
+        <div class="mm-left"><span class="mm-sym">${inst.symbol}</span><span class="reg-tag ${sma == null ? '' : (bear ? 'bear' : 'bull')}">${sma == null ? 'N/A' : (bear ? 'BEAR' : 'BULL')}</span></div>
+        <span class="mm-px">${fmtPx(inst.symbol, inst.last)}</span>
+      </div>
+      <div class="mm-row2">
+        <span class="${dist <= 2.5 ? (bear ? 'down' : 'up') : ''}">${distTxt} (${fmtPx(inst.symbol, trig)})</span>
+        <span>Qty ${qty.toFixed(qtyDp)}${rawQty > capQty ? '*' : ''}</span>
+      </div>
+      <div class="mm-bar"><div class="mm-fill ${bear ? 'bear' : 'bull'}" style="width:${prox}%"></div></div>
+    </div>`);
+  });
+  document.getElementById('matrixBody').innerHTML = rows.join('');
+  const mc = document.getElementById('mobileMatrixCards');
+  if (mc) mc.innerHTML = cards.join('');
 }
 
 function renderLists() {
@@ -799,7 +841,7 @@ function drawPrice() {
   ctx.fillStyle = '#6A6D78'; ctx.textAlign = 'center';
   const tickDiv = W < 460 ? 3 : 6;
   const step = Math.max(1, Math.floor(sl.bars.length / tickDiv));
-  for (let i = 0; i < sl.bars.length; i += step) ctx.fillText(fmtTime(sl.bars[i].t), xOf(i), H - 5);
+  for (let i = Math.floor(step / 2); i < sl.bars.length - 2; i += step) ctx.fillText(fmtTime(sl.bars[i].t), xOf(i), H - 5);
 }
 
 function drawATR() {

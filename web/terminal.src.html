@@ -186,17 +186,10 @@ footer{background:var(--panel);border-top:1px solid var(--border);display:flex;f
 .gh{color:var(--muted);display:flex;align-items:center}
 .gh:hover{color:var(--text)}
 .gh svg{width:17px;height:17px;fill:currentColor}
-/* Mobile-only view switcher, quick buy/sell bar & sticky bottom nav */
-.mob-seg{display:none;background:var(--panel);border-bottom:1px solid var(--border);padding:5px 10px;gap:6px;flex:none}
-.mob-seg button{flex:1;min-height:36px;border-radius:6px;font-weight:600;font-size:12px;color:var(--muted);background:var(--chrome);border:1px solid var(--border);transition:all 100ms ease-out}
-.mob-seg button.on{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
-.mob-quick{display:none;flex:none;background:var(--panel);border-top:1px solid var(--border);padding:6px 10px;gap:8px;align-items:center}
-.mob-quick button{flex:1;min-height:40px;border-radius:8px;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
-.mob-quick .qb{background:var(--up);color:#FFFFFF}
-.mob-quick .qs{background:var(--down);color:#FFFFFF}
-.mob-quick .qdraw{flex:none;width:42px;justify-content:center;padding:0;background:var(--panel);color:var(--text);border:1px solid var(--border)}
-.mob-quick .qdraw.on{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
-.mobile-bnav{display:none;flex:none;background:var(--panel);border-top:1px solid var(--border);padding-bottom:max(6px,env(safe-area-inset-bottom,0px));padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);grid-template-columns:repeat(3,1fr);z-index:90}
+/* Mobile-only Stitch card-stack elements & sticky bottom nav */
+.mob-chart-stage{position:relative;width:100%;height:100%;flex:1;min-height:0}
+.mob-subbar,.mob-ohlc-bar,.mob-pos-cards,.mob-alerts-card,.mob-foot-eq{display:none}
+.mobile-bnav{display:none;position:fixed;inset-inline:0;inset-block-end:0;background:var(--panel);border-top:1px solid var(--border);padding-bottom:max(6px,env(safe-area-inset-bottom,0px));padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);grid-template-columns:repeat(3,1fr);z-index:90}
 .mobile-bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 4px 4px;font-size:11px;font-weight:600;color:var(--muted);text-decoration:none;position:relative}
 .mobile-bnav a[aria-current="page"]{color:var(--accent)}
 .mobile-bnav a[aria-current="page"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:2px;background:var(--accent);border-radius:0 0 2px 2px}
@@ -211,30 +204,73 @@ footer{background:var(--panel);border-top:1px solid var(--border);display:flex;f
   .acct{display:none}
 }
 @media (max-width:768px){
-  body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
-  header{flex:none;min-height:44px;padding:0 10px;gap:5px}
-  header .nav-links,header .pill.bid,header .pill.ask,header .mode{display:none}
-  .brand{border-right:0;padding-right:2px;margin-right:0}
-  .sym-btn,.tfs button,.hbtn{min-height:36px}
-  .mob-seg{display:flex}
+  html{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+  html,body{height:auto;min-height:100dvh}
+  body{display:flex;flex-direction:column;overflow-y:auto;overflow-x:clip;background:var(--chrome);padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+  header{position:sticky;top:0;z-index:40;flex:none;height:44px;padding:0 14px;gap:6px;overflow:visible}
+  header .nav-links,header .pill.bid,header .pill.ask,header .sep,header .tfs,header #indBtn,header #alertOpenBtn,header #replayBtn,header #hdrEq,header #symLast{display:none!important}
+  .brand{border-right:0;padding-right:4px;margin-right:0;font-size:13.5px}
+  .sym-btn{padding:4px 6px;min-height:36px;gap:6px;font-size:13px}
+  .mode{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;font-size:11px;flex:none}
+  .mode::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--up)}
+  .mob-subbar{display:flex;position:sticky;top:44px;z-index:35;background:var(--chrome);border-bottom:1px solid var(--border);padding:6px 14px;align-items:center;justify-content:space-between;gap:8px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+  .mob-subbar::-webkit-scrollbar{display:none}
+  .mob-ba{display:inline-flex;align-items:center;gap:5px;flex:none}
+  .mob-ba .mpill{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:11px;font-weight:600;padding:3px 7px;border-radius:4px}
+  .mob-ba .mpill.mbid{background:var(--down-bg);color:var(--down-text)}
+  .mob-ba .mpill.mask{background:var(--up-bg);color:var(--up-text)}
+  .mob-tfs{display:inline-flex;align-items:center;gap:2px;flex:none}
+  .mob-tfs button{padding:4px 7px;min-height:28px;border-radius:4px;font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:500}
+  .mob-tfs button.on{background:var(--accent-bg);color:var(--accent-text);font-weight:700}
+  main{display:flex;flex-direction:column;gap:12px;flex:none}
+  .rail{display:none}
+  .chart-wrap{display:flex;flex-direction:column;background:var(--panel);border-bottom:1px solid var(--border);min-height:0}
+  .mob-ohlc-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 14px;border-bottom:1px solid var(--border);background:var(--panel)}
+  .mob-ohlc-txt{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--text);line-height:1.4;min-width:0}
+  .mob-ohlc-btns{display:inline-flex;align-items:center;gap:5px;flex:none}
+  .mob-ohlc-btns button{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;min-height:30px;border-radius:5px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:11.5px;font-weight:600}
+  .mob-chart-stage{height:270px;flex:none}
+  .replay-bar{bottom:10px;max-width:calc(100vw - 16px);overflow-x:auto}
+  .side{margin:0 14px;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--panel);flex:none}
+  .side .tabs{background:var(--chrome)}
+  .side .tabs button{min-height:40px;font-size:12px;text-transform:none;letter-spacing:0}
+  .ticket{padding:12px;gap:10px}
+  .ticket .head{display:none}
+  .ticket .bs{background:var(--panel2);padding:3px;border-radius:6px;gap:4px}
+  .ticket .bs button{text-align:center;border:0;background:transparent;padding:7px 6px;min-height:44px}
+  .ticket .bs button.buy.on{background:var(--up-text);color:#FFFFFF}
+  .ticket .bs button.sell.on{background:var(--down-text);color:#FFFFFF}
+  .ticket .submit{min-height:44px;font-size:13px}
+  .ticket .submit.buy{background:var(--up-text)}
+  .ticket .submit.sell{background:var(--down-text)}
+  .ticket input{min-height:38px;font-size:13.5px}
+  footer{margin:12px 14px 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--panel);flex:none}
+  .mob-foot-eq{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--chrome);border-bottom:1px solid var(--border);font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted)}
+  .mob-foot-eq .mft-l{font-family:"Inter",system-ui,sans-serif;font-weight:700;color:var(--text)}
+  .mob-foot-eq strong{color:var(--text);font-weight:700}
+  footer .ftop{background:var(--panel);padding:0 6px;overflow-x:auto}
+  footer .ftop .tabs button{padding:8px 9px;font-size:11.5px;text-transform:none;letter-spacing:0}
+  footer .acct{display:none}
+  #bPos .tbl{display:none}
+  .mob-pos-cards{display:flex;flex-direction:column}
+  .mpos-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-top:1px solid var(--border);font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px}
+  .mpos-card:first-child{border-top:0}
+  .mpos-top{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+  .mpos-sym{font-family:"Inter",system-ui,sans-serif;font-weight:700;font-size:12.5px;color:var(--text)}
+  .mpos-badge{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:3px}
+  .mpos-badge.long{background:var(--up-bg);color:var(--up-text)}
+  .mpos-badge.short{background:var(--down-bg);color:var(--down-text)}
+  .mpos-sub{font-size:11.5px;color:var(--muted)}
+  .mpos-right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .mpos-pnl{font-weight:700;font-size:12.5px}
+  .mpos-close{padding:3px 9px;border-radius:4px;background:var(--down-bg);color:var(--down-text);font-family:"Inter",system-ui,sans-serif;font-size:11px;font-weight:600;min-height:28px}
+  .mob-alerts-card{display:block;margin:12px 14px 4px;background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .mal-head{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--chrome);border-bottom:1px solid var(--border)}
+  .mal-head span{font-weight:700;font-size:12px;color:var(--text)}
+  .mal-head button{font-size:11.5px;font-weight:600;color:var(--accent)}
+  .mal-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-top:1px solid var(--border);font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px}
+  .mal-row:first-child{border-top:0}
   .mobile-bnav{display:grid}
-  main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
-  .chart-wrap{flex:1;min-height:0}
-  .rail{display:none;position:absolute;top:8px;left:8px;bottom:62px;width:44px;z-index:15;border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 18px rgba(19,23,34,0.12)}
-  .rail.mob-open{display:flex}
-  .mob-quick{display:flex}
-  .replay-bar{bottom:12px;max-width:calc(100vw - 16px);overflow-x:auto}
-  .side{display:none;border-left:0;border-top:0;min-height:0}
-  footer{display:none;border-top:0;min-height:0}
-  body[data-mview="trade"] main{display:flex;flex-direction:column}
-  body[data-mview="trade"] .chart-wrap,body[data-mview="trade"] .rail,body[data-mview="trade"] .mob-quick{display:none!important}
-  body[data-mview="trade"] .side{display:flex;flex:1}
-  body[data-mview="positions"] main{display:none}
-  body[data-mview="positions"] footer{display:flex;flex:1}
-  body[data-mview="positions"] .ftop{flex-direction:column;align-items:stretch}
-  body[data-mview="positions"] .acct{display:flex;flex-wrap:wrap;gap:8px 14px;margin-left:0;padding:8px 10px;border-top:1px solid var(--border);background:var(--panel);font-size:11.5px;white-space:normal}
-  .ticket .bs button,.ticket .submit,.field button,.seg button,.presets button{min-height:42px}
-  .ticket input{min-height:40px;font-size:14px}
 }
 </style>
 </head>
@@ -265,39 +301,43 @@ footer{background:var(--panel);border-top:1px solid var(--border);display:flex;f
   <span class="mode" id="mode">CONNECTING</span>
   <span class="eq" id="hdrEq">Equity —</span>
 </header>
-<div class="mob-seg" id="mobSeg" role="tablist" aria-label="Mobile terminal views">
-  <button type="button" role="tab" aria-selected="true" data-mv="chart" class="on">Chart</button>
-  <button type="button" role="tab" aria-selected="false" data-mv="trade">Trade</button>
-  <button type="button" role="tab" aria-selected="false" data-mv="positions">Positions <span id="mobPosCnt"></span></button>
+<div class="mob-subbar" aria-label="Bid Ask and Timeframes">
+  <div class="mob-ba">
+    <span class="mpill mbid" id="mobBid">BID —</span>
+    <span class="mpill mask" id="mobAsk">ASK —</span>
+  </div>
+  <div class="mob-tfs" id="mobTfs"></div>
 </div>
 <main>
   <nav class="rail" id="rail"></nav>
   <section class="chart-wrap" id="chartWrap">
-    <canvas id="chart"></canvas>
-    <div class="float-tools" id="floatTools"></div>
-    <div class="hint" id="hint"></div>
-    <div class="replay-bar" id="replayBar" title="Smooth 60fps bar replay (Space: play/pause, ←/→: step, Esc: exit). Chart only.">
-      <span class="muted mono" id="rpLabel" style="margin-right:2px;font-size:11.5px">Replay</span>
-      <span class="rp-sep"></span>
-      <button id="rpBack" title="Step back 1 bar (←)">⏮</button>
-      <button id="rpPlay" title="Play / pause (Space)">▶</button>
-      <button id="rpStep" title="Step forward 1 bar (→)">⏭</button>
-      <input type="range" id="rpScrub" class="rp-scrub" min="1" max="100" value="1" title="Scrub replay position" />
-      <span class="rp-cnt" id="rpCount">0/0</span>
-      <span class="rp-sep"></span>
-      <span id="rpSpeeds"></span>
-      <span class="rp-sep"></span>
-      <button id="rpPick" title="Choose a new start bar">⇤ Start</button>
-      <button id="rpExit" title="Exit replay (Esc)">✕</button>
+    <div class="mob-ohlc-bar">
+      <div class="mob-ohlc-txt" id="mobOhlc">Loading live candles…</div>
+      <div class="mob-ohlc-btns">
+        <button type="button" id="mobIndBtn" aria-label="Indicators">Ind</button>
+        <button type="button" id="mobAlertBtn" aria-label="Create Alert"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Alert</button>
+      </div>
+    </div>
+    <div class="mob-chart-stage" id="chartStage">
+      <canvas id="chart"></canvas>
+      <div class="float-tools" id="floatTools"></div>
+      <div class="hint" id="hint"></div>
+      <div class="replay-bar" id="replayBar" title="Smooth 60fps bar replay (Space: play/pause, ←/→: step, Esc: exit). Chart only.">
+        <span class="muted mono" id="rpLabel" style="margin-right:2px;font-size:11.5px">Replay</span>
+        <span class="rp-sep"></span>
+        <button id="rpBack" title="Step back 1 bar (←)">⏮</button>
+        <button id="rpPlay" title="Play / pause (Space)">▶</button>
+        <button id="rpStep" title="Step forward 1 bar (→)">⏭</button>
+        <input type="range" id="rpScrub" class="rp-scrub" min="1" max="100" value="1" title="Scrub replay position" />
+        <span class="rp-cnt" id="rpCount">0/0</span>
+        <span class="rp-sep"></span>
+        <span id="rpSpeeds"></span>
+        <span class="rp-sep"></span>
+        <button id="rpPick" title="Choose a new start bar">⇤ Start</button>
+        <button id="rpExit" title="Exit replay (Esc)">✕</button>
+      </div>
     </div>
   </section>
-  <div class="mob-quick" id="mobQuick">
-    <button type="button" class="qdraw" id="mobDrawToggle" aria-label="Toggle drawing tools" title="Drawing tools">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
-    </button>
-    <button type="button" class="qs" id="mobQuickSell"><span>SELL</span><span class="mono" id="mqBid">—</span></button>
-    <button type="button" class="qb" id="mobQuickBuy"><span>BUY</span><span class="mono" id="mqAsk">—</span></button>
-  </div>
   <aside class="side">
     <div class="tabs" id="sideTabs">
       <button data-p="ticket" class="on">Order</button><button data-p="domPane">Depth</button><button data-p="watch">Watchlist</button>
@@ -343,6 +383,7 @@ footer{background:var(--panel);border-top:1px solid var(--border);display:flex;f
   </aside>
 </main>
 <footer>
+  <div class="mob-foot-eq"><span class="mft-l">Positions <span id="mobPosCount"></span></span><span>Equity <strong id="mobEqVal">—</strong></span></div>
   <div class="ftop">
     <div class="tabs" id="botTabs">
       <button data-p="bPos" class="on">Positions <span id="nPos"></span></button><button data-p="bOrd">Orders <span id="nOrd"></span></button><button data-p="bHist">History</button><button data-p="bFills">Fills</button><button data-p="bAlerts">Alerts <span id="nAl"></span></button>
@@ -354,6 +395,13 @@ footer{background:var(--panel);border-top:1px solid var(--border);display:flex;f
   </div>
   <div class="pane on" id="bPos"></div><div class="pane" id="bOrd"></div><div class="pane" id="bHist"></div><div class="pane" id="bFills"></div><div class="pane" id="bAlerts"></div>
 </footer>
+<section class="mob-alerts-card" id="mobAlertsCard" aria-label="Armed alerts">
+  <div class="mal-head">
+    <span id="mobAlertsTitle">Armed Alerts (0)</span>
+    <button type="button" id="mobAlertsNewBtn">+ New Alert</button>
+  </div>
+  <div id="mobAlertsBody"></div>
+</section>
 <nav class="mobile-bnav" aria-label="Mobile navigation">
   <a href="/" aria-current="page">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M7 9h4v6H7zM17 3v18M15 7h4v7h-4z"/></svg>
@@ -478,7 +526,7 @@ function toast(title, body, cls = '') {
 // ---------- backend ----------
 S.be = await OT.connect();
 const live = S.be.source === 'binance';
-$('mode').textContent = S.be.kind === 'server' ? 'LIVE · OSUL' : live ? 'LIVE · BINANCE DATA' : 'DEMO · SIMULATED DATA';
+$('mode').textContent = S.be.kind === 'server' ? (window.innerWidth <= 768 ? 'LIVE' : 'LIVE · OSUL') : live ? 'LIVE' : 'DEMO';
 $('mode').classList.toggle('live', S.be.kind === 'server' || live);
 $('mode').title = S.be.kind === 'server' ? 'Connected to Osul live paper-trading server'
   : live ? "Real prices, candles and order book from Binance's free public market data. Trading is paper only."
@@ -599,12 +647,13 @@ async function loadReplay() { renderReplay(); }
 const cv = $('chart'), ctx = cv.getContext('2d');
 const AXIS_W = 74, TIME_H = 24, SUB_H = 96;
 let W = 0, H = 0, DPR = 1;
+const chartStage = $('chartStage') || $('chartWrap');
 function resize() {
-  const r = $('chartWrap').getBoundingClientRect();
+  const r = chartStage.getBoundingClientRect();
   DPR = window.devicePixelRatio || 1; W = Math.max(1, r.width); H = Math.max(1, r.height);
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); draw();
 }
-new ResizeObserver(resize).observe($('chartWrap'));
+new ResizeObserver(resize).observe(chartStage);
 function unfoldCandle(raw, frac) {
   if (frac >= 0.999) return raw;
   const o = raw.o, h = raw.h, l = raw.l, c = raw.c;
@@ -643,7 +692,8 @@ function bars() {
 }
 const tfSec = () => OT.TF_SECS[S.tf];
 function panes() {
-  const subs = ['rsi', 'macd', 'stoch', 'atr'].filter((k) => S.ind[k].on);
+  const isMob = window.innerWidth <= 768;
+  const subs = isMob ? [] : ['rsi', 'macd', 'stoch', 'atr'].filter((k) => S.ind[k].on);
   const avail = H - TIME_H, subH = Math.min(SUB_H, Math.floor(avail * 0.18));
   const mainH = Math.max(120, avail - subs.length * subH);
   const out = [{ key: 'main', y: 0, h: mainH }];
@@ -799,6 +849,14 @@ function paintLegend(b, d, mono) {
   const hv = S.hover; let i = b.length - 1;
   if (hv && hv.x < plotW()) i = Math.max(0, Math.min(b.length - 1, Math.round(idxOf(hv.x))));
   const c = b[i], prev = b[i - 1] || c, ch = c.c - prev.c, chp = prev.c ? (ch / prev.c) * 100 : 0, col = ch >= 0 ? '#067A66' : '#D12030';
+  const mobOhlc = $('mobOhlc');
+  if (mobOhlc) {
+    mobOhlc.innerHTML = `O ${fp(c.o, d)} · H ${fp(c.h, d)} · L ${fp(c.l, d)} · C <span class="${ch >= 0 ? 'up' : 'down'}">${fp(c.c, d)}</span>`;
+  }
+  if (window.innerWidth <= 768) {
+    if (S.replay.state !== 'off') { ctx.fillStyle = '#0049DB'; ctx.font = '600 11px Inter, system-ui'; ctx.textBaseline = 'top'; ctx.fillText(`REPLAY · ${S.replay.state.toUpperCase()}`, 8, 6); ctx.textBaseline = 'middle'; }
+    return;
+  }
   ctx.font = '600 12px Inter, system-ui'; ctx.textBaseline = 'top'; let x = 10; const y = 8;
   const put = (t, color, font) => { if (font) ctx.font = font; ctx.fillStyle = color; ctx.fillText(t, x, y); x += ctx.measureText(t).width + 8; };
   put(`${inst().symbol} · ${S.tf} · Osul`, '#131722');
@@ -1348,17 +1406,23 @@ function renderAccountStrip(a) {
   $('aBal').textContent = fm(a.balance); $('aEq').textContent = fm(a.equity); $('aMar').textContent = fm(a.marginUsed); $('aFree').textContent = fm(a.freeMargin);
   $('aUn').textContent = fm(a.unrealizedPnl); $('aUn').className = sgn(a.unrealizedPnl); $('aRe').textContent = fm(a.realizedPnl); $('aRe').className = sgn(a.realizedPnl);
   $('hdrEq').textContent = 'Equity ' + fm(a.equity);
+  if ($('mobEqVal')) $('mobEqVal').textContent = fm(a.equity);
 }
 function renderAccount() {
   const A = S.account; if (!A) return;
   renderAccountStrip(A.account);
   $('nPos').textContent = A.positions.length ? `(${A.positions.length})` : ''; $('nOrd').textContent = A.orders.length ? `(${A.orders.length})` : '';
+  if ($('mobPosCount')) $('mobPosCount').textContent = A.positions.length ? `(${A.positions.length})` : '(0)';
   const focus = document.activeElement && document.activeElement.closest('#bPos') ? document.activeElement.id : null;
   if (!focus) $('bPos').innerHTML = A.positions.length ? `<table class="tbl"><tr><th>Symbol</th><th>Side</th><th>Qty</th><th>Entry</th><th>Mark</th><th>Stop loss</th><th>Take profit</th><th>Margin</th><th>P&amp;L</th><th></th></tr>${A.positions.map((p) => `<tr>
     <td>${esc(symOf(p.symbolId))}</td><td class="${p.side === 'LONG' ? 'up' : 'down'}">${p.side}</td><td>${fq(p.qty)}</td><td>${fp(p.entry, decOf(p.symbolId))}</td><td>${fp(p.mark, decOf(p.symbolId))}</td>
     <td><input id="sl${p.id}" value="${p.sl > 0 ? p.sl : ''}" placeholder="—"></td><td><input id="tp${p.id}" value="${p.tp > 0 ? p.tp : ''}" placeholder="—"></td>
     <td>${fm(p.margin)}</td><td class="${sgn(p.pnl)}">${fm(p.pnl)}</td>
-    <td><button class="act" data-mod="${p.id}">Save SL/TP</button> <button class="act" data-half="${p.id}" data-q="${p.qty}">Close ½</button> <button class="act red" data-close="${p.id}">Close</button></td></tr>`).join('')}</table>` : '<div class="empty">No open positions. Place an order from the order ticket.</div>';
+    <td><button class="act" data-mod="${p.id}">Save SL/TP</button> <button class="act" data-half="${p.id}" data-q="${p.qty}">Close ½</button> <button class="act red" data-close="${p.id}">Close</button></td></tr>`).join('')}</table><div class="mob-pos-cards">${A.positions.map((p) => `<div class="mpos-card">
+      <div><div class="mpos-top"><span class="mpos-sym">${esc(symOf(p.symbolId))}</span><span class="mpos-badge ${p.side === 'LONG' ? 'long' : 'short'}">${p.side} ${fq(p.qty)}</span></div>
+      <div class="mpos-sub">Entry ${fp(p.entry, decOf(p.symbolId))}${p.sl > 0 ? ' · SL ' + fp(p.sl, decOf(p.symbolId)) : ''}</div></div>
+      <div class="mpos-right"><span class="mpos-pnl ${sgn(p.pnl)}">${p.pnl >= 0 ? '+' : ''}${fm(p.pnl)}</span><button type="button" class="mpos-close" data-close="${p.id}">Close</button></div>
+    </div>`).join('')}</div>` : '<div class="empty">No open positions. Place an order from the order ticket.</div>';
   $('bOrd').innerHTML = A.orders.length ? `<table class="tbl"><tr><th>Symbol</th><th>Type</th><th>Side</th><th>Qty</th><th>Stop</th><th>Limit</th><th>SL</th><th>TP</th><th>Reserved</th><th></th></tr>${A.orders.map((o) => `<tr>
     <td>${esc(symOf(o.symbolId))}</td><td>${kindLabel(o)}</td><td class="${o.side === 'LONG' ? 'up' : 'down'}">${o.side === 'LONG' ? 'BUY' : 'SELL'}</td><td>${fq(o.qty)}</td>
     <td>${o.stop > 0 ? fp(o.stop, decOf(o.symbolId)) : '—'}</td><td>${o.limit > 0 ? fp(o.limit, decOf(o.symbolId)) : '—'}</td><td>${o.sl > 0 ? fp(o.sl, decOf(o.symbolId)) : '—'}</td><td>${o.tp > 0 ? fp(o.tp, decOf(o.symbolId)) : '—'}</td>
@@ -1599,48 +1663,53 @@ setInterval(() => { loadAccount(); if ($('watch').classList.contains('on')) rend
 setInterval(loadAlerts, 2000);
 setInterval(loadRules, 5000);
 
-// ---------- mobile view controls ----------
+// ---------- mobile Stitch card-stack controls ----------
 if (location.hostname !== '127.0.0.1' && location.hostname !== 'localhost') {
   document.querySelectorAll('.local-only').forEach((el) => { el.style.display = 'none'; });
 }
-function setMobileView(mv) {
-  document.body.dataset.mview = mv;
-  document.querySelectorAll('#mobSeg button').forEach((b) => {
-    const on = b.dataset.mv === mv;
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-selected', on ? 'true' : 'false');
-  });
-  if (mv === 'chart') requestAnimationFrame(() => resize());
-}
-$('mobSeg')?.addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-mv]');
-  if (b) setMobileView(b.dataset.mv);
-});
-$('mobDrawToggle')?.addEventListener('click', () => {
-  const on = $('rail').classList.toggle('mob-open');
-  $('mobDrawToggle').classList.toggle('on', on);
-});
-$('mobQuickBuy')?.addEventListener('click', () => {
-  $('tkBuy').click();
-  setMobileView('trade');
-});
-$('mobQuickSell')?.addEventListener('click', () => {
-  $('tkSell').click();
-  setMobileView('trade');
-});
-const origRenderQuotesMob = renderQuotes;
-function syncMobQuotes() {
+const MOB_TFS = ['15m', '1h', '4h', '1d'];
+function syncMobBar() {
   const q = S.quotes[S.symbol] || {};
-  if ($('mqBid')) $('mqBid').textContent = fp(q.bid);
-  if ($('mqAsk')) $('mqAsk').textContent = fp(q.ask);
-  if ($('mobPosCnt') && S.account) {
-    const n = (S.account.positions || []).length;
-    $('mobPosCnt').textContent = n ? `(${n})` : '';
+  const d = decimals(inst().tick);
+  if ($('mobBid')) $('mobBid').textContent = 'BID ' + fp(q.bid, d);
+  if ($('mobAsk')) $('mobAsk').textContent = 'ASK ' + fp(q.ask, d);
+  const mt = $('mobTfs');
+  if (mt) {
+    mt.innerHTML = MOB_TFS.map((tf) => `<button type="button" data-tf="${tf}" class="${S.tf === tf ? 'on' : ''}">${tf}</button>`).join('');
+  }
+  const rules = (S.rules || []).filter((r) => r.enabled);
+  const tot = rules.length + (S.alerts || []).length;
+  if ($('mobAlertsTitle')) $('mobAlertsTitle').textContent = `Armed Alerts (${tot})`;
+  if ($('mobAlertsBody')) {
+    const rows = [];
+    for (const r of rules) {
+      const val = r.value != null ? fp(r.value, decOf(r.symbolId)) : r.tf;
+      const cls = /above|hh20|up/i.test(r.condition) ? 'up' : 'down';
+      rows.push(`<div class="mal-row"><span>${esc(r.symbol || symOf(r.symbolId))} · ${esc(r.label || r.condition)}</span><span class="${cls}">${esc(val)}</span></div>`);
+    }
+    for (const a of (S.alerts || [])) {
+      rows.push(`<div class="mal-row"><span>${esc(symOf(a.symbolId))} · ${esc(a.label || 'Price Line')}</span><span>${fp(a.p1, decOf(a.symbolId))}</span></div>`);
+    }
+    $('mobAlertsBody').innerHTML = rows.length ? rows.join('') : '<div class="empty" style="padding:14px">No armed alerts yet. Tap + New Alert.</div>';
   }
 }
-setInterval(syncMobQuotes, 600);
+$('mobTfs')?.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-tf]');
+  if (!b) return;
+  S.tf = b.dataset.tf; store.set('tf', S.tf); syncHeader(); loadCandles(); syncMobBar();
+});
+$('mobAlertBtn')?.addEventListener('click', () => openAlertModal());
+$('mobAlertsNewBtn')?.addEventListener('click', () => openAlertModal());
+$('mobIndBtn')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const m = $('indMenu');
+  m.style.top = '96px'; m.style.left = '14px';
+  m.classList.toggle('open');
+  $('symMenu').classList.remove('open');
+});
+setInterval(syncMobBar, 800);
 
-syncHeader(); renderQuotes(); renderTicket(); renderWatch(); resize(); syncMobQuotes();
+syncHeader(); renderQuotes(); renderTicket(); renderWatch(); resize(); syncMobBar();
 await Promise.all([loadCandles(), loadAccount(), loadAlerts(), loadRules(), loadReplay(), loadDom()]);
 })();
 </script>
