@@ -785,11 +785,11 @@
     17: 0.01, 18: 0.005,
   };
   const YAHOO_TF = {
-    '1m': { interval: '1m', range: '2d' },
-    '5m': { interval: '5m', range: '5d' },
-    '15m': { interval: '15m', range: '1mo' },
-    '30m': { interval: '30m', range: '1mo' },
-    '1h': { interval: '1h', range: '3mo' },
+    '1m': { interval: '1m', range: '7d', resampleSec: 60 },
+    '5m': { interval: '5m', range: '1mo', resampleSec: 300 },
+    '15m': { interval: '15m', range: '1mo', resampleSec: 900 },
+    '30m': { interval: '30m', range: '1mo', resampleSec: 1800 },
+    '1h': { interval: '1h', range: '3mo', resampleSec: 3600 },
     '4h': { interval: '1h', range: '6mo', resampleSec: 14400 },
     '1d': { interval: '1d', range: '2y' },
     '1w': { interval: '1wk', range: '5y' },
@@ -895,7 +895,7 @@
       }, 15000);
     }
     async pollYahooQuote(m, timeoutMs = 8000) {
-      const data = await this.getYahooJson(`/v8/finance/chart/${encodeURIComponent(m.pair)}?interval=5m&range=5d`, timeoutMs);
+      const data = await this.getYahooJson(`/v8/finance/chart/${encodeURIComponent(m.pair)}?interval=5m&range=1mo`, timeoutMs);
       const r = data?.chart?.result?.[0];
       if (!r) return;
       const meta = r.meta || {};
@@ -908,7 +908,7 @@
         this.book[m.inst.id] = { bid: +(px - t).toFixed(4), ask: +(px + t).toFixed(4) };
         if (prev > 0) this.change[m.inst.id] = ((px - prev) / prev) * 100;
       }
-      const bars = this._parseYahooBars(r);
+      const bars = this._parseYahooBars(r, 300);
       if (bars.length) this.cache.set(`${m.inst.id}|5m`, { bars, at: Date.now() });
     }
     _parseYahooBars(r, resampleSec = 0) {
@@ -916,9 +916,13 @@
       const q = r.indicators?.quote?.[0] || {};
       const raw = [];
       for (let i = 0; i < ts.length; i++) {
-        const o = q.open?.[i], h = q.high?.[i], l = q.low?.[i], c = q.close?.[i], v = q.volume?.[i] ?? 0;
-        if (o == null || h == null || l == null || c == null) continue;
-        raw.push({ t: ts[i], o: +o, h: +h, l: +l, c: +c, v: +v });
+        let o = q.open?.[i], h = q.high?.[i], l = q.low?.[i], c = q.close?.[i], v = q.volume?.[i] ?? 0;
+        if (c == null || !(Number(c) > 0)) continue;
+        c = +c;
+        o = (o != null && Number(o) > 0) ? +o : (raw.length ? raw[raw.length - 1].c : c);
+        h = (h != null && Number(h) > 0) ? Math.max(+h, o, c) : Math.max(o, c);
+        l = (l != null && Number(l) > 0) ? Math.min(+l, o, c) : Math.min(o, c);
+        raw.push({ t: ts[i], o, h, l, c, v: Number(v) > 0 ? +v : 0 });
       }
       if (!resampleSec) return raw;
       return resample(raw, resampleSec);
@@ -1041,6 +1045,19 @@
       return { price: m.last, vol };
     }
     ingest(m, tSec, price, vol) {
+      if (m.provider === 'yahoo') {
+        for (const tf of Object.keys(TF_SECS)) {
+          const c = this.cache.get(`${m.inst.id}|${tf}`);
+          if (!c || !c.bars.length) continue;
+          const last = c.bars[c.bars.length - 1];
+          if (tSec >= last.t && tSec < last.t + TF_SECS[tf] && price !== last.c) {
+            if (price > last.h) last.h = price;
+            if (price < last.l) last.l = price;
+            last.c = price;
+          }
+        }
+        return;
+      }
       for (const tf of Object.keys(TF_SECS)) {
         const c = this.cache.get(`${m.inst.id}|${tf}`);
         if (c) ingestAligned(c.bars, TF_SECS[tf], tSec, price, vol);
