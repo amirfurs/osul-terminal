@@ -734,8 +734,41 @@ function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint()
 function line(x1, y1, x2, y2, color, w = 1, dash = null) {
   ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
 }
-function axisTag(y, text, bg, fg = '#fff') {
-  ctx.font = '600 11px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+function candleCountdown(lastBar) {
+  const step = tfSec();
+  if (!step || S.replay.state !== 'off') return '';
+  const nowSec = Math.floor(Date.now() / 1000);
+  let rem;
+  if (lastBar && lastBar.t > 0 && nowSec >= lastBar.t && nowSec < lastBar.t + step) {
+    rem = (lastBar.t + step) - nowSec;
+  } else if (S.tf === '1w') {
+    const weekOff = 3 * 86400;
+    rem = step - (((nowSec - weekOff) % step + step) % step);
+  } else {
+    rem = step - (nowSec % step);
+  }
+  rem = Math.max(0, Math.min(step, rem));
+  const p = (n) => String(n).padStart(2, '0');
+  const d = Math.floor(rem / 86400);
+  const h = Math.floor((rem % 86400) / 3600);
+  const m = Math.floor((rem % 3600) / 60);
+  const s = rem % 60;
+  if (d > 0) return `${d}d ${p(h)}:${p(m)}`;
+  if (h > 0) return `${p(h)}:${p(m)}:${p(s)}`;
+  return `${p(m)}:${p(s)}`;
+}
+function axisTag(y, text, bg, fg = '#fff', sub = '') {
+  const mono = getComputedStyle(document.body).getPropertyValue('--mono');
+  if (sub) {
+    const top = Math.min(y - 9, H - TIME_H - 32);
+    ctx.fillStyle = bg; ctx.fillRect(plotW() + 1, top, AXIS_W - 2, 31);
+    ctx.fillStyle = fg; ctx.font = '600 11px ' + mono; ctx.textBaseline = 'middle';
+    ctx.fillText(text, plotW() + 6, top + 9);
+    ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.font = '500 10px ' + mono;
+    ctx.fillText(sub, plotW() + 6, top + 23);
+    return;
+  }
+  ctx.font = '600 11px ' + mono;
   ctx.fillStyle = bg; ctx.fillRect(plotW() + 1, y - 9, AXIS_W - 2, 18);
   ctx.fillStyle = fg; ctx.textBaseline = 'middle'; ctx.fillText(text, plotW() + 6, y);
 }
@@ -825,9 +858,10 @@ function paint() {
   const lastP = live && q.last ? q.last : lastC.c, ly = yOf(lastP);
   if (ly > main.y && ly < main.y + main.h) {
     const col = lastC.c >= lastC.o ? '#089981' : '#F23645';
+    const cd = live ? candleCountdown(lastC) : '';
     line(0, Math.round(ly) + 0.5, plotW(), Math.round(ly) + 0.5, col, 1, [2, 3]);
-    if (live && q.bid) { const by = yOf(q.bid), ay = yOf(q.ask); if (Math.abs(ay - ly) > 18) axisTag(ay, fp(q.ask, d), '#F23645', '#FFFFFF'); if (Math.abs(by - ly) > 18) axisTag(by, fp(q.bid, d), '#089981', '#FFFFFF'); }
-    axisTag(ly, fp(lastP, d), col, '#FFFFFF');
+    if (live && q.bid) { const by = yOf(q.bid), ay = yOf(q.ask); if (Math.abs(ay - ly) > 26) axisTag(ay, fp(q.ask, d), '#F23645', '#FFFFFF'); if (Math.abs(by - ly) > 26) axisTag(by, fp(q.bid, d), '#089981', '#FFFFFF'); }
+    axisTag(ly, fp(lastP, d), col, '#FFFFFF', cd);
   }
   // sub panes
   for (const p of P.slice(1)) paintSub(p, lo, hi, mono);
@@ -1658,6 +1692,7 @@ S.be.subscribe((p) => {
   renderQuotes(); draw();
 });
 setInterval(loadCandles, 2000);
+setInterval(() => { if (S.replay.state === 'off') draw(); }, 1000);
 setInterval(() => { if ($('domPane').classList.contains('on')) loadDom(); }, 1000);
 setInterval(() => { loadAccount(); if ($('watch').classList.contains('on')) renderWatch(); }, 2000);
 setInterval(loadAlerts, 2000);
